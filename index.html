@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Inventario | Mi tienda</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Mi tienda, inicio">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>mi tienda</span>
+        </a>
+        <div class="sidebar-label">GESTIÓN</div>
+        <a class="nav-link active" href="#inventario">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          Inventario
+        </a>
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">✦</span>
+          <strong>Tu inventario, al día</strong>
+          <p>Registra cada producto y mantén el stock bajo control.</p>
+        </div>
+        <div class="sidebar-footer">Los datos se guardan en este dispositivo.</div>
+      </aside>
+
+      <main class="main-content" id="inventario">
+        <header class="topbar">
+          <span class="breadcrumb">Mi tienda <span>/</span> Inventario</span>
+          <span class="today" id="today"></span>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">GESTIÓN DE PRODUCTOS</p>
+            <h1>Inventario</h1>
+            <p class="subtitle">Una vista clara de lo que tienes en tu tienda.</p>
+          </div>
+          <button class="button button-primary" id="add-product-button" type="button">
+            <span aria-hidden="true">＋</span> Añadir producto
+          </button>
+        </section>
+
+        <section class="stats-grid" aria-label="Resumen del inventario">
+          <article class="stat-card">
+            <div class="stat-heading"><span>Productos</span><span class="stat-icon lavender" aria-hidden="true">▦</span></div>
+            <p class="stat-value" id="product-count">0</p>
+            <p class="stat-caption">productos registrados</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Unidades en stock</span><span class="stat-icon mint" aria-hidden="true">▤</span></div>
+            <p class="stat-value" id="unit-count">0</p>
+            <p class="stat-caption">unidades disponibles</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Stock bajo</span><span class="stat-icon peach" aria-hidden="true">⌁</span></div>
+            <p class="stat-value" id="low-stock-count">0</p>
+            <p class="stat-caption">productos por reponer</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Valor del inventario</span><span class="stat-icon blue" aria-hidden="true">◈</span></div>
+            <p class="stat-value" id="inventory-value">0,00</p>
+            <p class="stat-caption">según el precio de coste</p>
+          </article>
+        </section>
+
+        <section class="inventory-panel" aria-labelledby="inventory-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="inventory-title">Todos los productos</h2>
+              <p>Consulta, actualiza y organiza tus existencias.</p>
+            </div>
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="visually-hidden">Buscar productos</span>
+              <input id="search-input" type="search" placeholder="Buscar producto..." autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">PRODUCTO</th>
+                  <th scope="col">CATEGORÍA</th>
+                  <th scope="col">PRECIO DE COSTE</th>
+                  <th scope="col">STOCK</th>
+                  <th scope="col">ESTADO</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-icon" aria-hidden="true">▦</span>
+              <h3 id="empty-title">Todavía no hay productos</h3>
+              <p id="empty-description">Añade tu primer producto para empezar a controlar el stock.</p>
+              <button class="button button-secondary" id="empty-add-button" type="button">Añadir primer producto</button>
+            </div>
+          </div>
+          <div class="table-footer" id="table-footer"></div>
+        </section>
+        <p class="privacy-note"><span aria-hidden="true">🔒</span> Tus datos se guardan de forma privada en este navegador.</p>
+      </main>
+    </div>
+
+    <dialog class="app-dialog" id="product-dialog">
+      <form id="product-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">CATÁLOGO</p><h2 id="product-dialog-title">Añadir producto</h2></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">×</button>
+        </div>
+        <label class="field">Nombre del producto<input name="name" required maxlength="80" placeholder="Ej. Camiseta de algodón" /></label>
+        <div class="field-row">
+          <label class="field">Categoría<input name="category" maxlength="50" placeholder="Ej. Ropa" /></label>
+          <label class="field">Código (SKU)<input name="sku" maxlength="40" placeholder="Opcional" /></label>
+        </div>
+        <div class="field-row">
+          <label class="field">Precio de coste<input name="price" type="number" min="0" step="0.01" value="0" required /></label>
+          <label class="field">Cantidad inicial<input name="stock" type="number" min="0" step="1" value="0" required /></label>
+        </div>
+        <label class="field">Avisarme cuando queden<input name="threshold" type="number" min="0" step="1" value="5" required /></label>
+        <p class="form-error" id="product-form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+          <button class="button button-primary" type="submit" id="save-product-button">Guardar producto</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="app-dialog small-dialog" id="stock-dialog">
+      <form id="stock-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">ACTUALIZAR EXISTENCIAS</p><h2 id="stock-dialog-title">Cambiar stock</h2></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">×</button>
+        </div>
+        <p class="stock-current" id="stock-current"></p>
+        <label class="field">Cantidad<input name="quantity" type="number" min="1" step="1" value="1" required /></label>
+        <p class="form-error" id="stock-form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+          <button class="button button-primary" type="submit" id="save-stock-button">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
